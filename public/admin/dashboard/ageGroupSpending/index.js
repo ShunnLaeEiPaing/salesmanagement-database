@@ -11,17 +11,19 @@ window.addEventListener('DOMContentLoaded', function () {
         fetch(`/dashboard/ageGroupSpending?${queryParams}`, {
             headers: {
                 Authorization: `Bearer ${token}`
-            }
+            },
+            method: 'GET'
         })
             .then(function (response) {
                 return response.json();
             })
             .then(function (body) {
+                console.log("Response Body: ", body);
                 if (body.error) throw new Error(body.error);
-                const spendings = body.spendings;
+                //const spendings = body.rows;
                 const tbody = document.querySelector("#spending-tbody");
                 tbody.innerHTML = '';
-                spendings.forEach(function (spending) {
+                body.forEach(function (spending) {
                     const row = document.createElement("tr");
 
                     const ageGroupCell = document.createElement("td");
@@ -29,7 +31,7 @@ window.addEventListener('DOMContentLoaded', function () {
                     const numberOfMembersCell = document.createElement("td");
                     ageGroupCell.textContent = spending.ageGroup;
                     totalSpendingCell.textContent = spending.totalSpending;
-                    numberOfMembersCell.textContent = spending.numOfMembers;
+                    numberOfMembersCell.textContent = spending.membercount;
 
                     row.appendChild(ageGroupCell);
                     row.appendChild(totalSpendingCell);

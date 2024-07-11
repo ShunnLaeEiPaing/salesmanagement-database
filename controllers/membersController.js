@@ -25,13 +25,24 @@ module.exports.login = function (req, res, next) {
 }
 
 module.exports.retrieveAgeGroupSpending = function (req, res) {
+    const member_id = res.locals.member_id;
+    const { gender, minTotalSpending, minMemberTotalSpending } = req.query;
 
+    return memberModel.retrieveAgeGroupSpending(member_id,gender,minTotalSpending,minMemberTotalSpending)
+    .then(function (result){
+        //console.log(result);
+        return res.json(result);
+    })
+    .catch(function(error){
+        console.error(error);
+        return res.status(500).json({message: error.message});
+    })
 }
 
 module.exports.generateCustomerLifetimeValue = function (req, res) {
     return memberModel.generateCustomerLifetimeValue()
         .then(function(result){
-            return res.json({ message: "Generating CLV" })
+            return res.json(result);
         } )
         .catch(function(error){
             console.error(error);

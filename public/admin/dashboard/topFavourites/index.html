@@ -1,0 +1,33 @@
+<html>
+
+<head>
+    <title>Dashboard Management</title>
+    <link href="/main.css" rel="stylesheet" />
+    <link href="/index.css" rel="stylesheet" />
+    <script src="./index.js" type="text/javascript"></script>
+</head>
+
+<body>
+    <header>
+        <a href="../">Dashboard</a>
+        <a href="../../saleOrder/">Sale Order</a>
+        <a href="../../supplier/">Supplier</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </header>
+    <section>
+        <h1>Most to least favourite item list</h1>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Product Id</th>
+                    <th>Product Name</th>
+                    <th>Count</th>
+                </tr>
+            </thead>
+            <tbody id="spending-tbody"></tbody>
+        </table>
+    </section>
+    <script src="../../authAdmin.js" type="text/javascript"></script>
+</body>
+
+</html>

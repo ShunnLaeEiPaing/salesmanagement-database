@@ -1,4 +1,5 @@
 const { query } = require('../database');
+const { SQL_ERROR_CODE, RAISE_EXCEPTION } = require('../errors');
 
 module.exports.isAdmin = function isAdmin(memberId) {
     const sql = `SELECT * FROM member m JOIN member_role r ON m.role=r.id WHERE m.id = $1 AND role = 2`;
@@ -23,17 +24,45 @@ module.exports.retrieveByUsername = function retrieveByUsername(username) {
     });
 };
 
-module.exports.retrieveAgeGroupSpending = function retrieveAgeGroupSpending(gender, minTotalSpending, minMemberTotalSpending) {
+module.exports.retrieveAgeGroupSpending = function retrieveAgeGroupSpending(member,gender, minTotalSpending, minMemberTotalSpending) {
+    const sql = 'SELECT * FROM get_age_group_spending($1, $2, $3, $4)';
 
+    return query(sql,[member, gender,  minTotalSpending, minMemberTotalSpending])
+    .then(function(result){
+        console.log(result);
+        if(result.rows.length === 0){
+            throw new error('No data found');
+        }
+        return result.rows;
+    })
+    .catch(function(error){
+        console.log(error);
+        if(error.code === SQL_ERROR_CODE.RAISE_EXCEPTION){
+            throw new RAISE_EXCEPTION(error.message);
+        }
+        throw error;
+        
+    })
 };
 
 module.exports.generateCustomerLifetimeValue = function generateCustomerLifetimeValue() {
-    const sql = 'CALL compute_customer_lifetime_value()';
+   
+    const sql = 'CALL calculate_clv()'; 
     return query(sql)
         .then(function (result) {
-            console.log('Calculating students GPA');
+            console.log();
+            const memberSql = 'SELECT * FROM member ORDER BY id';
+            return query(memberSql)
+            .then(function(result){
+                console.log(result.rows);
+                return result.rows;
+            })
+            .catch(function(error){
+                throw error;
+            })
         })
         .catch(function (error) {
             throw error;
         });
+
 };

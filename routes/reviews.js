@@ -11,7 +11,12 @@ const router = express.Router();
 // But you can also apply the jwtMiddleware to individual routes
 // router.use(jwtMiddleware.verifyToken, jwtMiddleware.verifyIsAdmin);
 
+
 router.use(jwtMiddleware.verifyToken);
 
+router.post('/create', reviewsController.createReview);
+router.get('/retrieve/all',reviewsController.getAllReviews);
+router.put('/update/:review_id',reviewsController.updateReview);
+router.delete('/delete/:review_id',reviewsController.deleteReview);
 
 module.exports = router;

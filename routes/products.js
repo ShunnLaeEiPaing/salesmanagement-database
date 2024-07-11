@@ -17,4 +17,5 @@ router.get('/:code', productsController.retrieveById);
 
 router.get('/', productsController.retrieveAll);
 
+
 module.exports = router;

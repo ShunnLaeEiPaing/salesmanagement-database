@@ -41,13 +41,14 @@ window.addEventListener('DOMContentLoaded', function () {
                     window.location.href = `/product/retrieve`;
                 });
                 viewProductCell.appendChild(viewProductButton);
+
                 const addFavouriteButton = document.createElement("button");
                 addFavouriteButton.textContent = "Add To Favourite";
                 addFavouriteButton.addEventListener('click', function () {
-                    localStorage.setItem("favouriteProductId", product.id);
-                    window.location.href = `/favourite/create`;
+                    addToFavorites(product.id);
                 });
                 addFavouriteCell.appendChild(addFavouriteButton);
+
                 const addToCartButton = document.createElement("button");
                 addToCartButton.textContent = "Add to Cart";
                 addToCartButton.addEventListener('click', function () {
@@ -71,4 +72,41 @@ window.addEventListener('DOMContentLoaded', function () {
         .catch(function (error) {
             console.error(error);
         });
+
+       // ... existing code ...
+
+function addToFavorites(productId) {
+    const token = localStorage.getItem("token");
+    const data = { productId: productId }; // Create the data object with the productId
+
+    fetch(`/favourite/create`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(data) // Pass the data object as JSON
+    })
+    .then(function (response) {
+        if (response.ok) {
+            window.location.href = '/favourite/create';
+            console.log('Added to favorites'); // Redirect to favorites page
+        } else {
+            return response.json(); // Parse the response body as JSON
+        }
+    })
+    .then(function (errorData) {
+        if (errorData && errorData.error) {
+            
+            throw new Error(errorData.error); // Throw an error with the specific error message received from the server
+        } 
+    })
+    .catch(function (error) {
+        console.error(error);
+        alert(error.message);
+        // Display an error message or handle the error as needed
+    });
+}
+
+// ... rest of the code ...
 });
