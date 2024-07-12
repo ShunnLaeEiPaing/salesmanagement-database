@@ -1,8 +1,10 @@
-# DBS Practical
+# Ecommerce Web Application
 
 ## Setup
 
+To get started with the eccommerce web application, follow these steps:
 1. Clone this repository
+https://github.com/soc-DBS/dbs-practical-ShunnLaeEiPaing
 
 2. Create a .env file with the following content
 
@@ -23,9 +25,99 @@
 
 6. You should see `App listening on port 3000`
 
-8. (Optional) install the plugins recommended in `.vscode/extensions.json`
+8. Access the application in browser at http://localhost:3000
 
 ## Instructions
 
 Open the page, `http://localhost:3000`, replace the port number accordingly if you app is not listening to port 3000
 
+## Description 
+
+This application allows registered members to purchase products, add the products to favourite list and leave reviews for their received products and manage their reviews. The admin user can differently view the life time value, spending amount according to age group and the most popular products that are currently add to favourite list the most.
+
+# ServerSide #
+## Entities ##
+
+The main entities are ass follows:
+
+- member : A registered user of application
+- member_role : assigned role of each member, which can either be an admin or a customer.
+- product : the items available in the app
+- sale_order : an order placed by a member, which includes the product items they have purchased. The status of the order are 'COMPLETED', 'CANCELLED' or 'PACKING'.
+-sale_order_item : the detailed information about each item with a sale order.
+
+## Additional Entities
+- review : The reviews of the products that the customer had purchased and the oreder is completed.
+- favourite : the list of products that are the customers favourite.
+
+## Stored procedures and user-defined funcitons
+
+**Stored Procedures**
+
+- **create_review(member_id,product_id,rating,review_text,review_date)** for creating reviews according to the member's id and their reveived orders.
+- **delete_review(review_id,member_id)** for deleting their own review of the single member
+- **update_review(member_id,review_id,rating,text,date)** for updating the rating and text of the specific review of the single member
+- **calculate_clv()** to calculate the lifetime of the customer which is only accessiable to the admin.
+- **addtofavourite(member_id,product_id)** to add the product into the favourite list.
+- **deletefav(fav_id,member_id)** to remove the product from the favourite list 
+-- **updatefav(fav_id,member_id,remark)** to leave a remark for the favourite product.
+
+**User-defined Function**
+- **get_all_reviews(member_id)** to get all reviews of a specific member
+- **get_review(member_id,product_id)** to get a review that the member leaves for the specific product.
+- **get_age_group_spending(member_id,gender,min_spending,min_member_spending)** to get the spending amount according to age group.Only the admin can only access to this feature and the parameters gender,min_spending,min_member_spending are all optionals.
+- **get_all_favourite(member_id)** to retrieve all the favourite items of a member
+- **get_favourite(member_id,product_id)** to retrieve an item from the favourite list of the member
+- **most_favourite_count(member_id)** to get the items that are currently added to the favourite list the most which only the admin can access.
+- **compute_running_total_spending()** to calculate the total spending of members who are currently active based on their completed orders.
+
+These stored procedures and user-defined functions include relevant error handling, such as 'only the admin can access' feature and checking the member id and flagging an error if a member attempts to add a review for a product which they have no completed order and the member can  leaves the review of the product only once.
+
+## Implementation
+
+To complete the end-to-end CURD funcitonality, 
+
+- Model Funcitons : Implement funcitons to interact with the database for CURD operations related to reviews and favourites.
+- Controller Functions: Implement funcitons to handle the logic and validations for hte operations.
+- Routes: Define the routes for each operation and map them to corresponding controller functions.
+- the routes that I implemented in this applications are
+**customer side**
+- post('/reviews/create') For creating new review
+- get('/reviews/retrieve/all') For retrieving all review
+- put('/reviews/update/:review_id') For updaing the review
+- delete('/reviews/delete/:review_id') For deleting the review
+
+- post('/favourite/create') to add the product into favourite list
+- put('/favourite/update/:id') to update the remark of the favourite product
+- delete('/favourite/delete/:id') to delete the favourtie product
+- get('/favourite/retrieve') to get the specific product
+- get('/favourite/get/:id') to get all the favourite product
+
+In this customer side, it was made sure that the customer is logged in by using router.use(jwtMiddleware.verifyToken) function.
+
+**Admin Side**
+- get('/members/generateClv') to generate the customer lifetime value and display on the webpage
+- get('/dashboard/ageGroupSpending') to get the spending amount according to the age group
+- get('/favourite/mostfav') to get the product that is added to favourite the most
+
+In this admin that it was made sure that the member is admin by applying the middleware verifyIsAdmin and verify the token by applying the verifyToken middleware.
+
+
+# client-side #
+## Use Interface 
+
+### Instruction
+
+- after running npm run dev at terminal, open the browser and direct to the localhost and will see the login page
+- You can see the username and password according to the instructions given below in the webpage.
+- If you login as the customer, you can see the 'Product, Review, Favourite , Cart and Logout' Navigations.
+- You can click one, you will be navigated to the respective page.
+- If you login as the admin, you can see the dashboard, sale order, supplier and log out as navigations.
+- In the dashboard, each pages to get age_group_spending, retrieve customer lifetime value and most favourite items lists are connected with the links. And you can click each of them to navigate to the respective page.
+
+## For optional Part
+
+- I implemented the favourite list that include 'add to favourite button' in the product page, retrieving favourite items, update the remark of the product after adding to favourite list and deleting the favourite products from the list. And retrieving all the most favourite items in the admin side.
+
+## Conclusion
+- By following the step by step instructions I provided above, you can start exploring the features and functionalities of the applications.
