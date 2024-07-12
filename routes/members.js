@@ -11,6 +11,6 @@ const router = express.Router();
 
 router.use(jwtMiddleware.verifyToken);
 
-router.get('/generateClv', membersController.generateCustomerLifetimeValue);
+router.get('/generateClv', jwtMiddleware.verifyIsAdmin,membersController.generateCustomerLifetimeValue);
 
 module.exports = router;

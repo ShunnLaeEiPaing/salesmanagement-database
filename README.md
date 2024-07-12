@@ -4,7 +4,7 @@
 
 To get started with the eccommerce web application, follow these steps:
 1. Clone this repository
-https://github.com/soc-DBS/dbs-practical-ShunnLaeEiPaing
+https://github.com/soc-DBS/dbs-assignment-ShunnLaeEiPaing
 
 2. Create a .env file with the following content
 

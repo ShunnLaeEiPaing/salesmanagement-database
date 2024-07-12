@@ -8,7 +8,7 @@ const saleOrdersRoute = require('./routes/saleOrders');
 const cartsRoute = require('./routes/carts');
 const dashboardRoute = require('./routes/dashboard');
 const membersRoute = require('./routes/members');
-const favouriteRoute = require('./routes/favouriteRoute')
+const favouriteRoute = require('./routes/favouriteRoute');
 
 // to parse NUMERIC types for pg-node
 // https://github.com/brianc/node-postgres/issues/811
