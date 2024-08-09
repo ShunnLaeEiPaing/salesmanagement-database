@@ -28,6 +28,7 @@ model member {
   lastLoginOn          DateTime?   @default(now()) @map("last_login_on") @db.Timestamp(6)
   clv                  Decimal?    @db.Decimal(10, 3)
   runningTotalSpending Decimal?    @map("running_total_spending") @db.Decimal(10, 3)
+  cart                 cart[]
   favourite            favourite[]
   memberRole           memberRole  @relation(fields: [role], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_member_role_id")
   review               review[]
@@ -52,6 +53,7 @@ model product {
   productType    String?         @map("product_type") @db.VarChar(50)
   imageUrl       String?         @default("/images/product.png") @map("image_url") @db.VarChar(255)
   manufacturedOn DateTime?       @map("manufactured_on") @db.Timestamp(6)
+  cart           cart[]
   favourite      favourite[]
   review         review[]
   saleOrderItem  saleOrderItem[]
@@ -103,4 +105,14 @@ model supplier {
   staffSize      Int?      @map("staff_size")
   specialization String?   @db.VarChar(100)
   isActive       Boolean?  @map("is_active")
+}
+
+model cart {
+  id         Int      @id @default(autoincrement())
+  member_id  Int
+  product_id Int
+  quantity   Int      @default(1)
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  member     member   @relation(fields: [member_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product    product  @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
