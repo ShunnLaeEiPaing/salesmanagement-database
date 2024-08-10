@@ -11,5 +11,14 @@ const router = express.Router();
 
 router.use(jwtMiddleware.verifyToken);
 
+router.post('/create',cartController.addToCart);
+router.put('/update/:id',cartController.updateCart);
+router.delete('/delete/:id',cartController.deleteCartItem);
+router.get('',cartController.getAllItemsInCart);
+router.get('/cartSummary',cartController.getCartSummary);
+router.put('/multipleUpdate',cartController.updateMultipleItems);
+router.delete('/multipleDelete',cartController.deleteMultipleItems);
+
+
 
 module.exports = router;

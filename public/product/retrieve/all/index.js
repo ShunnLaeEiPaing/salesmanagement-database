@@ -26,7 +26,7 @@ window.addEventListener('DOMContentLoaded', function () {
                 const viewProductCell = document.createElement("td");
                 const addFavouriteCell = document.createElement("td");
                 const addToCartCell = document.createElement("td");
-                
+
                 nameCell.textContent = product.name
                 descriptionCell.textContent = product.description;
                 unitPriceCell.textContent = product.unitPrice;
@@ -73,40 +73,40 @@ window.addEventListener('DOMContentLoaded', function () {
             console.error(error);
         });
 
-       // ... existing code ...
+    // ... existing code ...
 
-function addToFavorites(productId) {
-    const token = localStorage.getItem("token");
-    const data = { productId: productId }; // Create the data object with the productId
+    function addToFavorites(productId) {
+        const token = localStorage.getItem("token");
+        const data = { productId: productId }; // Create the data object with the productId
 
-    fetch(`/favourite/create`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(data) // Pass the data object as JSON
-    })
-    .then(function (response) {
-        if (response.ok) {
-            window.location.href = '/favourite/create';
-            console.log('Added to favorites'); // Redirect to favorites page
-        } else {
-            return response.json(); // Parse the response body as JSON
-        }
-    })
-    .then(function (errorData) {
-        if (errorData && errorData.error) {
-            
-            throw new Error(errorData.error); // Throw an error with the specific error message received from the server
-        } 
-    })
-    .catch(function (error) {
-        console.error(error);
-        alert(error.message);
-        // Display an error message or handle the error as needed
-    });
-}
+        fetch(`/favourite/create`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify(data) // Pass the data object as JSON
+        })
+            .then(function (response) {
+                if (response.ok) {
+                    window.location.href = '/favourite/create';
+                    console.log('Added to favorites'); // Redirect to favorites page
+                } else {
+                    return response.json(); // Parse the response body as JSON
+                }
+            })
+            .then(function (errorData) {
+                if (errorData && errorData.error) {
 
-// ... rest of the code ...
+                    throw new Error(errorData.error); // Throw an error with the specific error message received from the server
+                }
+            })
+            .catch(function (error) {
+                console.error(error);
+                alert(error.message);
+                // Display an error message or handle the error as needed
+            });
+    }
+
+    // ... rest of the code ...
 });

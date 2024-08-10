@@ -11,9 +11,11 @@ function fetchCartItems(token) {
         })
         .then(function (body) {
             if (body.error) throw new Error(body.error);
-            const cartItems = body.cartItems;
+            console.log(body);
+            const cartItems = body;
             const tbody = document.querySelector("#cart-items-tbody");
             cartItems.forEach(function (cartItem) {
+                console.log(cartItem);
                 const row = document.createElement("tr");
                 row.classList.add("product");
                 const descriptionCell = document.createElement("td");
@@ -28,10 +30,12 @@ function fetchCartItems(token) {
                 const deleteButton = document.createElement("button");
                 const checkbox = document.createElement("input");
                 checkbox.type = "checkbox";
+                checkbox.dataset.id = cartItem.id;
+                checkbox.dataset.productId = cartItem.product.id;
 
                 descriptionCell.textContent = cartItem.product.description;
                 countryCell.textContent = cartItem.product.country;
-                unitPriceCell.textContent = cartItem.product.unitPrice;                
+                unitPriceCell.textContent = cartItem.product.unitPrice;
                 updateButtonCell.appendChild(updateButton);
                 deleteButtonCell.appendChild(deleteButton);
                 checkboxCell.appendChild(checkbox);
@@ -58,7 +62,7 @@ function fetchCartItems(token) {
                         productId: cartItem.productId // Add the missing value for 'productId'
                     };
 
-                    fetch('/carts', {
+                    fetch(`/carts/update/${cartItem.id}`, {
                         method: 'PUT',
                         headers: {
                             'Content-Type': 'application/json',
@@ -67,6 +71,7 @@ function fetchCartItems(token) {
                         body: JSON.stringify(updatedCartItem)
                     })
                         .then(function (response) {
+                            alert('Updated quantity');
                             location.reload();
                             // return response.json();
                         })
@@ -76,6 +81,43 @@ function fetchCartItems(token) {
                         .catch(function (error) {
                             console.error(error);
                         });
+                });
+
+                // Add event listener to deleteButton
+                deleteButton.addEventListener("click", function () {
+                    if (confirm("Are you sure you want to delete this item?")) {
+                        fetch(`/carts/delete/${cartItem.id}`, {
+                            method: 'DELETE',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: `Bearer ${token}`
+                            },
+                            body: JSON.stringify({ product_id: cartItem.product.id })
+                        })
+                            .then(function (response) {
+                                return response.json();
+                            })
+                            .then(function (data) {
+                                alert(data.message);
+                                location.reload();
+                                console.log(data)
+                            })
+                            .catch(function (error) {
+                                alert(error.message);
+                                console.error(error);
+                            });
+                    }
+                });
+
+                const bulkUpdate = document.querySelector('#bulk-update');
+                const bulkDelete = document.querySelector('#bulk-delete');
+                const selectCheckBox = document.getElementById("selectAll");
+
+                selectCheckBox.addEventListener("change", function () {
+                    const checkBoxes = tbody.querySelectorAll("input[type='checkbox']");
+                    checkBoxes.forEach(function (checkbox) {
+                        checkbox.checked = selectCheckBox.checked;
+                    });
                 });
 
                 row.appendChild(checkboxCell);
@@ -89,6 +131,103 @@ function fetchCartItems(token) {
 
                 tbody.appendChild(row);
             });
+
+            const bulkUpdate = document.querySelector('#bulk-update');
+            const bulkDelete = document.querySelector('#bulk-delete');
+
+            bulkUpdate.addEventListener("click", function () {
+                const selectedItems = [];
+                const checkboxes = document.querySelectorAll("#cart-items-tbody input[type='checkbox']:checked");
+
+                checkboxes.forEach(function (checkbox) {
+                    const row = checkbox.closest("tr");
+                    console.log(checkbox.dataset);
+                    const cartId = checkbox.dataset.id;
+                    const productId = checkbox.dataset.productId;
+                    const quantityInput = row.querySelector("input[type='number']").value;
+
+                    if (cartId && productId) {
+                        selectedItems.push({
+                            id: cartId,
+                            product_id: productId,
+                            quantity: Number(quantityInput)
+                        });
+                    }
+                });
+
+                if (selectedItems.length === 0) {
+                    alert("Please select at least one item to update.");
+                    return;
+                }
+
+                console.log(selectedItems);
+                fetch('/carts/multipleUpdate', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ cartItems: selectedItems })
+                })
+                    .then(function (response) {
+                        if (response.ok) {
+                            alert('Updated quantities for selected items.');
+                            location.reload();
+                        } else {
+                            alert('Failed to update quantities.');
+                            console.error(response.statusText);
+                        }
+                    })
+                    .catch(function (error) {
+                        console.error('Error updating cart items:', error);
+                    });
+            })
+
+            bulkDelete.addEventListener("click", function () {
+                const selectedItems = [];
+                const checkboxes = document.querySelectorAll("#cart-items-tbody input[type='checkbox']:checked");
+
+                checkboxes.forEach(function (checkbox) {
+                    const row = checkbox.closest("tr");
+                    console.log(checkbox.dataset);
+                    const cartId = checkbox.dataset.id;
+                    const productId = checkbox.dataset.productId;
+                    
+                    if (cartId && productId) {
+                        selectedItems.push({
+                            id: cartId,
+                            product_id: productId
+                        });
+                    }
+                });
+
+                if (selectedItems.length === 0) {
+                    alert("Please select at least one item to update.");
+                    return;
+                }
+
+                console.log(selectedItems);
+                fetch('/carts/multipleDelete', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ cartItems: selectedItems })
+                })
+                    .then(function (response) {
+                        if (response.ok) {
+                            alert('Deleted successfully');
+                            location.reload();
+                        } else {
+                            alert('Failed to delete items.');
+                            console.error(response.statusText);
+                        }
+                    })
+                    .catch(function (error) {
+                        console.error('Error deleting cart items:', error);
+                    });
+            })
         })
         .catch(function (error) {
             console.error(error);
@@ -96,7 +235,8 @@ function fetchCartItems(token) {
 }
 
 function fetchCartSummary(token) {
-    return fetch('/carts/summary', {
+    return fetch('/carts/cartSummary', {
+        method: 'GET',
         headers: {
             Authorization: `Bearer ${token}`
         }
@@ -105,8 +245,9 @@ function fetchCartSummary(token) {
             return response.json();
         })
         .then(function (body) {
+            console.log(body);
             if (body.error) throw new Error(body.error);
-            const cartSummary = body.cartSummary;
+            const cartSummary = body;
             const cartSummaryDiv = document.querySelector("#cart-summary");
             const cartSummaryLabel1 = document.createElement("label");
             cartSummaryLabel1.textContent = "Total Quantity: ";
@@ -118,13 +259,13 @@ function fetchCartSummary(token) {
             cartSummaryLabel2.textContent = "Total Checkout Price: ";
             cartSummaryLabel2.classList.add("label");
             const cartSummaryValue2 = document.createElement("span");
-            cartSummaryValue2.textContent = cartSummary.totalPrice;
+            cartSummaryValue2.textContent = cartSummary.totalCheckoutPrice;
             cartSummaryValue2.classList.add("value");
             const cartSummaryLabel3 = document.createElement("label");
             cartSummaryLabel3.textContent = "Total Unique Products: ";
             cartSummaryLabel3.classList.add("label");
             const cartSummaryValue3 = document.createElement("span");
-            cartSummaryValue3.textContent = cartSummary.totalProduct;
+            cartSummaryValue3.textContent = cartSummary.totalDistinctProducts;
             cartSummaryValue3.classList.add("value");
 
             cartSummaryDiv.appendChild(cartSummaryLabel1);
@@ -148,3 +289,4 @@ window.addEventListener('DOMContentLoaded', function () {
             return fetchCartSummary(token);
         });
 });
+
