@@ -1,98 +1,105 @@
 window.addEventListener('DOMContentLoaded', function () {
-    const token = localStorage.getItem("token");
+  const token = localStorage.getItem("token");
 
-    fetchSaleOrders();
+  fetchSaleOrders();
 
-    const form = document.querySelector("form");
-    const button = document.querySelector("button");
+  const form = document.querySelector("#form");
 
-    function fetchSaleOrders(queryParams = "") {
+  function fetchSaleOrders(filterOptions = {}) {
+    fetch('/saleorders/filter', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(filterOptions)
+    })
+      .then(response => response.json())
+      .then(body => {
+        if (body.error) throw new Error(body.error);
+        const saleOrders = body.saleOrders;
+        const tbody = document.querySelector("#product-tbody");
+        tbody.innerHTML = "";
+        console.log(body);
+        saleOrders.forEach(saleOrder => {
+          const row = document.createElement("tr");
+          row.classList.add("product");
 
-        fetch(`/saleOrders?${queryParams}`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        })
-            .then(function (response) {
-                return response.json();
-            })
-            .then(function (body) {
-                if (body.error) throw new Error(body.error);
-                const saleOrders = body.saleOrders;
-                const tbody = document.querySelector("#product-tbody");
-                tbody.innerHTML = "";
-                saleOrders.forEach(function (saleOrder) {
-                    const row = document.createElement("tr");
-                    row.classList.add("product");
-                    const nameCell = document.createElement("td");
-                    const descriptionCell = document.createElement("td");
-                    const unitPriceCell = document.createElement("td");
-                    const quantityCell = document.createElement("td");
-                    const countryCell = document.createElement("td");
-                    const imageUrlCell = document.createElement("td");
-                    const orderIdCell = document.createElement("td");
-                    const orderDatetimeCell = document.createElement("td");
-                    const statusCell = document.createElement("td");
-                    const productTypeCell = document.createElement("td");
-                    const memberUsernameCell = document.createElement("td");
+          const cells = {
+            name: saleOrder.product.name,
+            description: saleOrder.product.description,
+            unitPrice: saleOrder.product.unitPrice,
+            quantity: saleOrder.quantity,
+            country: saleOrder.product.country,
+            imageUrl: `<img src="${saleOrder.product.imageUrl}" alt="Product Image">`,
+            orderId: saleOrder.saleOrderId,
+            orderDatetime: new Date(saleOrder.saleOrder.orderDatetime).toLocaleString(),
+            status: saleOrder.saleOrder.status,
+            productType: saleOrder.product.productType,
+            memberUsername: saleOrder.saleOrder.member.username
+          };
 
-                    nameCell.textContent = saleOrder.name;
-                    descriptionCell.textContent = saleOrder.description;
-                    unitPriceCell.textContent = saleOrder.unitPrice;
-                    quantityCell.textContent = saleOrder.quantity;
-                    countryCell.textContent = saleOrder.country;
-                    imageUrlCell.innerHTML = `<img src="${saleOrder.imageUrl}" alt="Product Image">`;
-                    orderIdCell.textContent = saleOrder.saleOrderId;
-                    orderDatetimeCell.textContent = new Date(saleOrder.orderDatetime).toLocaleString();
-                    statusCell.textContent = saleOrder.status;
-                    productTypeCell.textContent = saleOrder.productType;
-                    memberUsernameCell.textContent = saleOrder.username;
+          for (const [key, value] of Object.entries(cells)) {
+            const cell = document.createElement("td");
+            cell.innerHTML = value;
+            row.appendChild(cell);
+          }
 
-                    row.appendChild(nameCell);
-                    row.appendChild(descriptionCell);
-                    row.appendChild(imageUrlCell);
-                    row.appendChild(unitPriceCell);
-                    row.appendChild(quantityCell);
-                    row.appendChild(countryCell);
-                    row.appendChild(orderIdCell);
-                    row.appendChild(orderDatetimeCell);
-                    row.appendChild(statusCell);
-                    row.appendChild(productTypeCell);
-                    row.appendChild(memberUsernameCell);
-                    tbody.appendChild(row);
-                });
-            })
-            .catch(function (error) {
-                console.error(error);
-            });
+          tbody.appendChild(row);
+        });
+      })
+      .catch(error => {
+        console.error(error);
+      });
+  }
+
+  function handleFormSubmission(e) {
+    e.preventDefault();
+    const formData = new FormData(form);
+    const filterOptions = {};
+
+    // Extract values from FormData
+    formData.forEach((value, key) => {
+      if (key === 'status') {
+        filterOptions[key] = formData.getAll(key); // Handle multiple select values
+      } else if (value) {
+        filterOptions[key] = value;
+      }
+    });
+
+    // Convert date inputs to MM/DD/YYYY format
+    if (filterOptions.minOrderDatetime) {
+      filterOptions.minOrderDatetime = convertDateToMMDDYYYY(filterOptions.minOrderDatetime);
+    }
+    if (filterOptions.maxOrderDatetime) {
+      filterOptions.maxOrderDatetime = convertDateToMMDDYYYY(filterOptions.maxOrderDatetime, true);
+    }
+    if (filterOptions.minDob) {
+      filterOptions.minDob = convertDateToMMDDYYYY(filterOptions.minDob);
+    }
+    if (filterOptions.maxDob) {
+      filterOptions.maxDob = convertDateToMMDDYYYY(filterOptions.maxDob, true);
     }
 
-    function handleFormSubmission(event) {
-        event.preventDefault();
+    console.log('Filter Options:', filterOptions);
+    fetchSaleOrders(filterOptions);
+  }
 
-        const formElements = Array.from(form.elements);
-        const formValues = formElements.reduce(function (values, element) {
-            if (element.type !== "submit") {
-                values[element.name] = element.value;
-            }
-            return values;
-        }, {});
+  // Convert date from YYYY-MM-DD to MM/DD/YYYY
+  function convertDateToMMDDYYYY(dateStr, isEndOfDay = false) {
+    const [year, month, day] = dateStr.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
 
-        const status = Array.from(form.elements.status.options)
-            .filter(function (option) {
-                return option.selected;
-            })
-            .map(function (option) {
-                return option.value;
-            });
-
-            console.log(status.join(','))
-
-        const queryParams = new URLSearchParams({...formValues, status: status.join(',')}).toString();
-
-        fetchSaleOrders(queryParams);
-
+    if (isEndOfDay) {
+      date.setHours(23, 59, 59, 999);
     }
 
-    button.addEventListener("click", handleFormSubmission);
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const dd = String(date.getDate()).padStart(2, '0');
+    const yyyy = date.getFullYear();
+
+    return `${mm}/${dd}/${yyyy}`;
+  }
+
+  form.addEventListener("submit", handleFormSubmission);
 });

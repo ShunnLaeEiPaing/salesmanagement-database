@@ -208,11 +208,6 @@ module.exports.deleteMultipleCartItems = function deleteMultipleCartItems(cartIt
     });
 };
 
-
-
-
-
-
 module.exports.getAllCartItems = function getAllCartItems(memberId) {
   return prisma.cart.findMany({
     where: {
@@ -294,3 +289,19 @@ module.exports.getCartSummary = async function getCartSummary(memberid) {
     throw error;
   }
 };
+
+
+module.exports.checkOutCart = function checkOutCart(cartItemsIds,memberId){
+  const sql = 'CALL place_orders($1,$2,$3)';
+  console.log('Placing orders with cart itmes IDs: ' ,cartItemsIds);
+
+  return query(sql,[memberId,cartItemsIds,[]])
+  .then(function(result){
+    console.log(result);
+    return result;
+  })
+  .catch(function(error){
+    console.error("Error Placing orders: ", error);
+    throw error;
+  })
+}

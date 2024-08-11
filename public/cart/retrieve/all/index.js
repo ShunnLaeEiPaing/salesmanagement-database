@@ -134,6 +134,7 @@ function fetchCartItems(token) {
 
             const bulkUpdate = document.querySelector('#bulk-update');
             const bulkDelete = document.querySelector('#bulk-delete');
+            const checkOutBtn = document.getElementById('checkout-button');
 
             bulkUpdate.addEventListener("click", function () {
                 const selectedItems = [];
@@ -192,7 +193,7 @@ function fetchCartItems(token) {
                     console.log(checkbox.dataset);
                     const cartId = checkbox.dataset.id;
                     const productId = checkbox.dataset.productId;
-                    
+
                     if (cartId && productId) {
                         selectedItems.push({
                             id: cartId,
@@ -226,6 +227,52 @@ function fetchCartItems(token) {
                     })
                     .catch(function (error) {
                         console.error('Error deleting cart items:', error);
+                    });
+            })
+
+            checkOutBtn.addEventListener("click", function () {
+                const selectedItems = [];
+                const checkboxes = document.querySelectorAll("#cart-items-tbody input[type='checkbox']:checked");
+
+                checkboxes.forEach(function (checkbox) {
+                    const row = checkbox.closest("tr");
+                    console.log(checkbox.dataset);
+                    const cartId = checkbox.dataset.id;
+
+                    if (cartId) {
+                        selectedItems.push({
+                            id: cartId
+                        });
+                    }
+                });
+
+                if (selectedItems.length === 0) {
+                    alert("Please select at least one item to check out.");
+                    return;
+                }
+
+                console.log(selectedItems);
+                fetch('/carts/checkout', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        cartItemIds: selectedItems.map(item => ( parseInt(item.id, 10) ))
+                    })
+                })
+                    .then(function (response) {
+                        if (response.ok) {
+                            alert('Placed order successfully');
+                            location.reload();
+                        } else {
+                            alert('Failed to place order.');
+                            console.error(response.statusText);
+                        }
+                    })
+                    .catch(function (error) {
+                        console.error('Error placing order', error);
                     });
             })
         })

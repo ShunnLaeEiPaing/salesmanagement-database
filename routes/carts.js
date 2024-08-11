@@ -18,6 +18,7 @@ router.get('',cartController.getAllItemsInCart);
 router.get('/cartSummary',cartController.getCartSummary);
 router.put('/multipleUpdate',cartController.updateMultipleItems);
 router.delete('/multipleDelete',cartController.deleteMultipleItems);
+router.post('/checkout',cartController.placeOrders);
 
 
 

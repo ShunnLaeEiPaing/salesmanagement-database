@@ -11,7 +11,7 @@ const router = express.Router();
 
 router.use(jwtMiddleware.verifyToken);
 
-router.get('/', saleOrdersController.retrieveAll);
+router.post('/filter', saleOrdersController.retrieveAll);
 
 
 module.exports = router;
