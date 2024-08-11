@@ -28,10 +28,10 @@ window.addEventListener('DOMContentLoaded', function () {
           const cells = {
             name: saleOrder.product.name,
             description: saleOrder.product.description,
+            imageUrl: `<img src="${saleOrder.product.imageUrl}" alt="Product Image">`,
             unitPrice: saleOrder.product.unitPrice,
             quantity: saleOrder.quantity,
             country: saleOrder.product.country,
-            imageUrl: `<img src="${saleOrder.product.imageUrl}" alt="Product Image">`,
             orderId: saleOrder.saleOrderId,
             orderDatetime: new Date(saleOrder.saleOrder.orderDatetime).toLocaleString(),
             status: saleOrder.saleOrder.status,

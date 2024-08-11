@@ -1,0 +1,49 @@
+<html>
+    <head>
+        <title>Product Management | Retrieve All Products</title>
+        <link href="/main.css" rel="stylesheet" />
+
+        <link href="./index.css" rel="stylesheet" />
+        <script src="./index.js" type="text/javascript"></script>
+    </head>
+    <body>
+        <header>
+            <a href="../../product/">Product</a>
+            <a href="../../../review/">Review</a>
+            <a href="../../../favourite/">Favourite</a>
+            <a href="../../../cart/">Cart</a>            
+            <a href="#" onclick="logout()">Logout</a>            
+        </header>
+        <section>
+            <div>
+                <h1>Recommendation Of Products</h1>
+                <form class = "search" id = "form">
+                    
+                    <button type = "submit" id = "submitBtn">Search</button>
+                </form>
+                <table border="1">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Unit Price</th>
+                            <th>Country</th>
+                            <th>Product Type</th>
+                            <th>Image</th>
+                            <th>Manufactured On</th>
+                            <th>Average Rating</th>
+                            <th>Add Favourite</th>
+                            <th>Add to Cart</th>
+                        </tr>
+                    </thead>
+                    <tbody id="product-tbody"></tbody>
+                </table>
+
+            </div>
+        </section>
+        <section>
+            <p id = "error-message"></p>
+        </section>
+        <script src="../../../auth.js" type="text/javascript"></script>
+    </body>
+</html>

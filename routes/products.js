@@ -13,9 +13,11 @@ const router = express.Router();
 
 router.use(jwtMiddleware.verifyToken);
 
-router.get('/:code', productsController.retrieveById);
+router.get('/prod/:code', productsController.retrieveById);
 
 router.get('/', productsController.retrieveAll);
+
+router.get('/recommendation',productsController.recommendation);
 
 
 module.exports = router;

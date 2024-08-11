@@ -11,7 +11,7 @@ window.addEventListener('DOMContentLoaded', function () {
     if (productIdInput) {
         productIdInput.value = cartProductId;
     } else {
-        console.error('Review ID input not found');
+        console.error('input not found');
     }
 
     form.onsubmit = function (e) {
@@ -39,12 +39,12 @@ window.addEventListener('DOMContentLoaded', function () {
                 window.location.href = '/cart/retrieve/all/';
             } else {
                 response.json().then(function(data){
-                    alert(`Error updating review - ${data.error}`);
+                    alert(`Error - ${data.error}`);
                 })
             }
         })
         .catch(function (error) {
-            alert(`Error updating review`);
+            alert(`Error`);
         });
     };
 });

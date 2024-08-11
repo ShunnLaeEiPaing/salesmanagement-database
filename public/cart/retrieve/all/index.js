@@ -259,12 +259,11 @@ function fetchCartItems(token) {
                         Authorization: `Bearer ${token}`
                     },
                     body: JSON.stringify({
-                        cartItemIds: selectedItems.map(item => ( parseInt(item.id, 10) ))
+                        cartItemIds: selectedItems.map(item => (parseInt(item.id, 10)))
                     })
                 })
                     .then(function (response) {
                         if (response.ok) {
-                            alert('Placed order successfully');
                             location.reload();
                         } else {
                             alert('Failed to place order.');
@@ -292,7 +291,7 @@ function fetchCartSummary(token) {
             return response.json();
         })
         .then(function (body) {
-            console.log(body);
+            //console.log(body);
             if (body.error) throw new Error(body.error);
             const cartSummary = body;
             const cartSummaryDiv = document.querySelector("#cart-summary");
@@ -307,6 +306,7 @@ function fetchCartSummary(token) {
             cartSummaryLabel2.classList.add("label");
             const cartSummaryValue2 = document.createElement("span");
             cartSummaryValue2.textContent = cartSummary.totalCheckoutPrice;
+            cartSummaryValue2.id = "cartvalue2";
             cartSummaryValue2.classList.add("value");
             const cartSummaryLabel3 = document.createElement("label");
             cartSummaryLabel3.textContent = "Total Unique Products: ";
@@ -329,11 +329,66 @@ function fetchCartSummary(token) {
         });
 }
 
+function fetchDiscount(token) {
+    return fetch('/members', {
+        method: 'GET',
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    })
+        .then(function (response) {
+            return response.json();
+        })
+        .then(function (body) {
+            console.log(body);
+            if (body.error) throw new Error(body.error);
+            const discountDiv = document.querySelector("#discount");
+            const discountLabel1 = document.createElement("label");
+            discountLabel1.textContent = "Total Credits: ";
+            discountLabel1.classList.add("label");
+            const discountValue1 = document.createElement("span");
+            discountValue1.textContent = body.credits;
+            discountValue1.classList.add("value");
+            const discountLabel2 = document.createElement("label");
+            discountLabel2.textContent = "Total Price with discount: ";
+            discountLabel2.classList.add("label");
+            let discountValue2 = document.createElement("span");
+            const cartSummaryValueElement = document.getElementById("cartvalue2");
+            let discountPrice = 0;
+            const totalPrice = cartSummaryValueElement ? parseFloat(cartSummaryValueElement.textContent) : null;
+
+            if(body.credits < 50){
+                discountPrice = totalPrice;
+            }else if(body.credits >= 50 && body.credits < 100){
+                discountPrice = totalPrice - (totalPrice * 0.1);
+            }else if(body.credits >= 100 && body.credits < 200){
+                discountPrice = totalPrice - (totalPrice * 0.2)
+            }else if (body.credits >= 200 && body.credits < 500){
+                discountPrice = totalPrice - (totalPrice * 0.35)
+            }else{
+                discountPrice = totalPrice - (totalPrice * 0.5);
+            }
+            discountValue2.textContent = discountPrice;
+
+            discountDiv.appendChild(discountLabel1);
+            discountDiv.appendChild(discountValue1);
+            discountDiv.appendChild(document.createElement("br"));
+            discountDiv.appendChild(discountLabel2);
+            discountDiv.appendChild(discountValue2);
+            discountDiv.appendChild(document.createElement("br"));
+
+        })
+        .catch(function (error) {
+            console.error(error);
+        });
+}
+
 window.addEventListener('DOMContentLoaded', function () {
     const token = localStorage.getItem("token");
     fetchCartItems(token)
         .then(function () {
-            return fetchCartSummary(token);
+            fetchCartSummary(token);
+            fetchDiscount(token);
         });
 });
 

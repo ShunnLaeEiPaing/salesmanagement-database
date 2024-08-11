@@ -28,9 +28,12 @@ model member {
   lastLoginOn          DateTime?   @default(now()) @map("last_login_on") @db.Timestamp(6)
   clv                  Decimal?    @db.Decimal(10, 3)
   runningTotalSpending Decimal?    @map("running_total_spending") @db.Decimal(10, 3)
+  referral_code        String?     @unique @db.VarChar(10)
+  credits              Decimal?    @default(0) @db.Decimal(10, 2)
   cart                 cart[]
   favourite            favourite[]
   memberRole           memberRole  @relation(fields: [role], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_member_role_id")
+  referrals            referrals[]
   review               review[]
   saleOrder            saleOrder[]
 }
@@ -93,6 +96,7 @@ model saleOrderItem {
   @@map("sale_order_item")
 }
 
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model supplier {
   id             Int       @id @default(autoincrement())
   companyName    String    @map("company_name") @db.VarChar(255)
@@ -105,6 +109,12 @@ model supplier {
   staffSize      Int?      @map("staff_size")
   specialization String?   @db.VarChar(100)
   isActive       Boolean?  @map("is_active")
+
+  @@index([id, staffSize, specialization], map: "idx_count_specialization")
+  @@index([specialization, staffSize, id], map: "idx_count_specialization_size")
+  @@index([country, isActive], map: "idx_country_active")
+  @@index([contactEmail], map: "idx_email")
+  @@index([foundedDate], map: "idx_founded_date")
 }
 
 model cart {
@@ -115,4 +125,12 @@ model cart {
   created_at DateTime @default(now()) @db.Timestamp(6)
   member     member   @relation(fields: [member_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   product    product  @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model referrals {
+  referral_id   Int       @id @default(autoincrement())
+  referrer_id   Int
+  referral_code String    @unique @db.VarChar(10)
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+  member        member    @relation(fields: [referrer_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }

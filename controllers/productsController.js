@@ -32,3 +32,20 @@ module.exports.retrieveAll = function (req, res) {
             return res.status(500).json({ error: error.message });
         });
 }
+
+module.exports.recommendation = function(req,res){
+
+    const productType = req.query.prodType;
+
+    return productsModel
+    .prodRecommendation(productType)
+    .then(function(response){
+        console.log(response);
+        return res.json({products : response});
+    })
+    .catch(function(error){
+        console.error(error)
+            return res.status(500).json({error : error.message});
+        
+    })
+}

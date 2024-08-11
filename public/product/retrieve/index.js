@@ -1,7 +1,7 @@
 function fetchProduct(productId) {
     const token = localStorage.getItem("token");
 
-    return fetch(`/products/${productId}`, {
+    return fetch(`/products/prod/${productId}`, {
         headers: {
             Authorization: `Bearer ${token}`
         }

@@ -14,6 +14,9 @@
         <label for="password">Password:</label>
         <input type="password" id="password" name="password" required><br><br>
 
+        <label for="referralCode">Referral Code (optional):</label>
+        <input type="text" id="referralCode" name="referralCode">
+
         <input type="submit" value="Submit">
     </form>
 
@@ -34,6 +37,7 @@
             // Get username and password values
             const username = document.getElementById("username").value;
             const password = document.getElementById("password").value;
+            const referralCode = document.getElementById('referralCode').value || null;
 
             // Send the request with the username and password as JSON data using fetch
             fetch("http://localhost:3000/auth/login", {
@@ -41,7 +45,7 @@
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ username: username, password: password })
+                body: JSON.stringify({ username: username, password: password, referralCode : referralCode })
             })
                 .then(function (response) {
                     if (response.status === 200) {
@@ -58,6 +62,7 @@
                             }
                             if (data.role === 1) {    // 1 is user role
                                 // Redirect to non-admin home page
+                                alert('Welcome !!! ' + data.username +' Your referral code generated')
                                 window.location.href = "/home.html";
                             }
 

@@ -4,32 +4,48 @@ const { EMPTY_RESULT_ERROR, SQL_ERROR_CODE, UNIQUE_VIOLATION_ERROR } = require('
 const { PrismaClient, Prisma } = require('@prisma/client');
 const prisma = new PrismaClient();
 
-module.exports.createSingleItem = function createSingleItem(memberId, productId, quantity) {
-  return prisma.cart.create({
-    data: {
-      member: {
-        connect: {
-          id: memberId
-        }
+module.exports.createSingleItem = async function createSingleItem(memberId, productId, quantity) {
+  try {
+    // Check if the item already exists in the cart
+    const existingCartItem = await prisma.cart.findFirst({
+      where: {
+        member_id: parseInt(memberId),
+        product_id: parseInt(productId),
       },
-      product: {
-        connect: {
-          id: parseInt(productId)
-        }
+    });
+
+    if (existingCartItem) {
+      // Item already exists; handle this case as needed
+      throw new Error(`The cart item for product ${productId} already exists`);
+    }
+
+    // Create the new cart item
+    const cartItem = await prisma.cart.create({
+      data: {
+        member: {
+          connect: {
+            id: parseInt(memberId),
+          },
+        },
+        product: {
+          connect: {
+            id: parseInt(productId),
+          },
+        },
+        quantity: parseInt(quantity),
       },
-      quantity: parseInt(quantity)
-    },
-  }).then(function (cartItem) {
+    });
+
     return cartItem;
-  }).catch(function (error) {
+  } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === 'P2002') {
         throw new Error(`The cart item for member ${memberId} and product ${productId} already exists`);
       }
     }
     throw error;
-  })
-}
+  }
+};
 
 module.exports.createMultipleCartItems = function createMultipleCartItems(memberId, products) {
   return prisma.cart.createMany({
