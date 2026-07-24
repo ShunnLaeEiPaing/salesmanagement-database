@@ -354,7 +354,7 @@ function fetchDiscount(token) {
             discountLabel2.classList.add("label");
             let discountValue2 = document.createElement("span");
             const cartSummaryValueElement = document.getElementById("cartvalue2");
-            let discountPrice = 0;
+            let discountPrice ;
             const totalPrice = cartSummaryValueElement ? parseFloat(cartSummaryValueElement.textContent) : null;
 
             if(body.credits < 50){

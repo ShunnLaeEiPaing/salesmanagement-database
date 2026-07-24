@@ -10,10 +10,8 @@ module.exports.filterItems = function (req, res) {
         .then(function (isAdmin) {
             if (isAdmin) {
                 const filterOptions = req.body;
-
-            // Check if filterOptions exist and if they have any properties
            
-                return saleOrdersModel.filterItems(filterOptions);// Admins should retrieve all records, so set memberId to null
+                return saleOrdersModel.filterItems(filterOptions);
             }     
         })
         .then(function (saleOrders) {

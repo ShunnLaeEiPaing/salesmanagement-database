@@ -6,7 +6,6 @@ const prisma = new PrismaClient();
 
 module.exports.createSingleItem = async function createSingleItem(memberId, productId, quantity) {
   try {
-    // Check if the item already exists in the cart
     const existingCartItem = await prisma.cart.findFirst({
       where: {
         member_id: parseInt(memberId),
@@ -15,11 +14,9 @@ module.exports.createSingleItem = async function createSingleItem(memberId, prod
     });
 
     if (existingCartItem) {
-      // Item already exists; handle this case as needed
       throw new Error(`The cart item for product ${productId} already exists`);
     }
 
-    // Create the new cart item
     const cartItem = await prisma.cart.create({
       data: {
         member: {
@@ -111,8 +108,6 @@ module.exports.updateSingleCartItem = function updateSingleCartItem(memberId, ca
 module.exports.updateMultipleCartItems = function updateMultipleCartItems(cartItems) {
   const ids = cartItems.map(item => parseInt(item.id));
   const productIds = cartItems.map(item => parseInt(item.product_id));
-
-  // Fetch existing cart items to ensure they exist
   return prisma.cart.findMany({
     where: {
       id: { in: ids },
@@ -123,8 +118,6 @@ module.exports.updateMultipleCartItems = function updateMultipleCartItems(cartIt
       if (existingCartItems.length !== cartItems.length) {
         throw new Error(`Some cart items were not found or do not match the provided product IDs.`);
       }
-
-      // Update each cart item individually
       const updatePromises = cartItems.map(item => {
         return prisma.cart.update({
           where: { id: parseInt(item.id) },
@@ -191,20 +184,15 @@ module.exports.deleteMultipleCartItems = function deleteMultipleCartItems(cartIt
     id: parseInt(cartItem.id),
     product_id: parseInt(cartItem.product_id),
   }));
-
-  // Fetch the existing cart items to check if they exist
   return prisma.cart.findMany({
     where: {
       OR: deleteConditions,
     },
   })
     .then((existingCartItems) => {
-      // Check if the number of existing items matches the number of provided items
       if (existingCartItems.length !== cartItems.length) {
         throw new Error(`One or more items are not found in the cart`);
       }
-
-      // Proceed with the deletion if all items are found
       return prisma.cart.deleteMany({
         where: {
           OR: deleteConditions,
@@ -212,11 +200,11 @@ module.exports.deleteMultipleCartItems = function deleteMultipleCartItems(cartIt
       });
     })
     .then((result) => {
-      return result; // Return the result if needed
+      return result;
     })
     .catch((error) => {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
-        if (error.code === 'P2025') { // Correct error code for not found
+        if (error.code === 'P2025') {
           throw new Error(`One or more items are not found in the cart`);
         }
       }
@@ -254,7 +242,6 @@ module.exports.getAllCartItems = function getAllCartItems(memberId) {
 
 module.exports.getCartSummary = async function getCartSummary(memberid) {
   try {
-    // Step 1: Aggregate the total quantity
     const cartSummary = await prisma.cart.aggregate({
       _sum: {
         quantity: true,
@@ -263,19 +250,16 @@ module.exports.getCartSummary = async function getCartSummary(memberid) {
         member_id: memberid
       }
     });
-
-    // Step 2: Get distinct product count using findMany with distinct
     const distinctProductCount = await prisma.cart.findMany({
       where: {
         member_id: memberid
       },
-      distinct: ['product_id'], // Get distinct product IDs
+      distinct: ['product_id'],
       select: {
         product_id: true
       }
     });
 
-    // Step 3: Calculate the total checkout price using findMany
     const cartItems = await prisma.cart.findMany({
       where: {
         member_id: memberid
@@ -289,15 +273,13 @@ module.exports.getCartSummary = async function getCartSummary(memberid) {
       }
     });
 
-    // Step 4: Calculate total checkout price based on quantity and unit price
     const totalCheckoutPrice = cartItems.reduce((total, item) => {
       return total + item.quantity * item.product.unitPrice;
     }, 0);
 
-    // Step 5: Combine the aggregated data with the calculated totalCheckoutPrice
     return {
       totalQuantity: cartSummary._sum.quantity,
-      totalDistinctProducts: distinctProductCount.length, // Count of distinct products
+      totalDistinctProducts: distinctProductCount.length,
       totalCheckoutPrice: totalCheckoutPrice
     };
   } catch (error) {

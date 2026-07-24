@@ -28,10 +28,6 @@ module.exports.retrieveById = function retrieveById(userId) {
             return result;
         })
         .catch(function (error) {
-            if (error.code === SQL_ERROR_CODE) {
-                // Handle specific SQL errors if needed
-            }
-            // Optionally use RAISE_EXCEPTION for custom error handling
             console.error('Error:', error);
             throw error;
         })
@@ -51,22 +47,16 @@ module.exports.retrieveByUsername = function retrieveByUsername(username, referr
             return generateReferralCode(userId)
                 .then(() => {
                     if (referralCode) {
-                        // Apply referral code if provided
                         return applyReferralCode(userId, referralCode)
-                            .then(() => user); // Return user after applying referral code
+                            .then(() => user);
                     } else {
-                        // Just return the user after generating referral code
                         return user;
                     }
                 });
         })
         .catch(function (error) {
-            if (error.code === SQL_ERROR_CODE) {
-                // Handle specific SQL errors if needed
-            }
-            // Optionally use RAISE_EXCEPTION for custom error handling
             console.error('Error:', error);
-            throw error; // Rethrow to propagate the error
+            throw error;
         });
 };
 
@@ -121,7 +111,7 @@ function applyReferralCode(userId, referralCode) {
         })
         .catch(function (error) {
             console.error('Error applying referral code:', error);
-            throw error; // Rethrow to propagate the error
+            throw error;
         });
 }
 
@@ -133,6 +123,6 @@ function generateReferralCode(userId) {
         })
         .catch(function (error) {
             console.error('Error generating referral code:', error);
-            throw error; // Rethrow to propagate the error
+            throw error;
         });
 }

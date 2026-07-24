@@ -81,7 +81,7 @@ module.exports.deleteCartItem = function (req, res) {
     .catch(function (error) {
       console.error(error);
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
-        if (error.code === 'P2025') { // EMPTY_RESULT_ERROR
+        if (error.code === 'P2025') {
           return res.status(404).json({ error: 'item is not found' });
         } else {
           return res.status(400).json({ error: error.message });
@@ -97,14 +97,14 @@ module.exports.getCartSummary = function (req, res) {
 
   return cartsModel
     .getCartSummary(member)
-    .then(function (result) { // Pass the result from the model function
+    .then(function (result) {
       console.log('Cart summary:', result);
-      return res.json(result); // Send the result as a JSON response
+      return res.json(result); 
     })
     .catch(function (error) {
       console.error(error);
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
-        if (error.code === 'P2025') { // Handle the case where no cart is found
+        if (error.code === 'P2025') {
           return res.status(404).json({ error: 'Cart is empty' });
         } else {
           return res.status(400).json({ error: error.message });
